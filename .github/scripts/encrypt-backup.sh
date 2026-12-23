@@ -22,8 +22,9 @@ fi
 tar -czf - -C "$folder" . \
   | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSPHRASE -out "$output"
 
+# Drain the full listing so tar can finish under pipefail even when the manifest appears first.
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSPHRASE -in "$output" \
-  | tar -tzf - | grep -q '^\./manifest.json$' \
+  | tar -tzf - | grep -Fx './manifest.json' >/dev/null \
   || { echo "The encrypted file did not decrypt back to a backup" >&2; exit 1; }
 
 echo "Encrypted backup written: $(basename "$output") ($(wc -c < "$output") bytes)"

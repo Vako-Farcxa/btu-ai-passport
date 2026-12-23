@@ -156,9 +156,10 @@ def test_open_count_counts_only_open_flags(store: FlagStore) -> None:
 
 
 def test_count_since_counts_a_students_recent_flags(store: FlagStore) -> None:
+    now = datetime.now(UTC)
     for version in range(1, 4):
         add(store, version=version)
     add(store, email="other@btu.edu.ge", pid="P2")
-    assert store.count_since("s@btu.edu.ge", NOW - timedelta(days=1)) == 3
-    assert store.count_since("s@btu.edu.ge", NOW + timedelta(days=1)) == 0
-    assert store.count_since("nobody@btu.edu.ge", NOW - timedelta(days=1)) == 0
+    assert store.count_since("s@btu.edu.ge", now - timedelta(days=1)) == 3
+    assert store.count_since("s@btu.edu.ge", now + timedelta(days=1)) == 0
+    assert store.count_since("nobody@btu.edu.ge", now - timedelta(days=1)) == 0
